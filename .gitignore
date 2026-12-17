@@ -1,0 +1,9 @@
+.vs/
+bin/
+obj/
+BuildHost-net472/
+BuildHost-netcore/
+*.user
+*.suo
+
+appsettings.Development.json
