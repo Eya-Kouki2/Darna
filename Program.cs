@@ -1,10 +1,23 @@
+using System.Globalization;
 using Darna.Data;
+using Darna.Services;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Dates en français, mais point comme séparateur décimal (comme les champs "number" du navigateur)
+var culture = new CultureInfo("fr-FR");
+culture.NumberFormat.NumberDecimalSeparator = ".";
+CultureInfo.DefaultThreadCurrentCulture = culture;
+CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+// Licence gratuite de la bibliothèque PDF (étudiants et petites structures)
+QuestPDF.Settings.License = LicenseType.Community;
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<PaymentService>();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")

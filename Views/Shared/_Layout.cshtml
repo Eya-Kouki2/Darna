@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,38 +10,40 @@
     <link rel="stylesheet" href="~/Darna.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Darna</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+    @{
+        // Sert à mettre en évidence la page ouverte dans le menu
+        var page = ViewContext.RouteData.Values["controller"] + "/" + ViewContext.RouteData.Values["action"];
+    }
+    <div class="app">
+        <nav class="sidebar">
+            <a class="brand" asp-controller="Home" asp-action="Index">Darna</a>
+            <a class="@(page == "Payments/Dashboard" ? "active" : "")" asp-controller="Payments" asp-action="Dashboard">Tableau de bord</a>
+            <a class="@(page == "Payments/Index" ? "active" : "")" asp-controller="Payments" asp-action="Index">Paiements</a>
+            <a class="@(page == "Payments/Create" ? "active" : "")" asp-controller="Payments" asp-action="Create">Ajouter un paiement</a>
+            <a class="@(page == "Payments/History" ? "active" : "")" asp-controller="Payments" asp-action="History">Historique</a>
+            <a class="@(page == "Payments/Late" ? "active" : "")" asp-controller="Payments" asp-action="Late">Retards</a>
+            <a class="@(page == "Payments/Deposits" ? "active" : "")" asp-controller="Payments" asp-action="Deposits">Cautions</a>
+            <a asp-controller="Home" asp-action="Index">Accueil</a>
+            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
         </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Darna - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        <div class="content">
+            <header class="topbar">
+                <h1>@ViewData["Title"]</h1>
+            </header>
+            <main role="main" class="p-3 p-lg-4">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Success"]</div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+                @RenderBody()
+            </main>
         </div>
-    </footer>
+    </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
