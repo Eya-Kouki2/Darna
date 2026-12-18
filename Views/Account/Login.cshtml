@@ -1,0 +1,45 @@
+﻿@model Darna.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Connexion";
+}
+
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-side">
+            <h2>Bon retour<br />sur Darna</h2>
+            <p class="opacity-75 mb-0">Retrouvez vos biens favoris et gérez vos visites.</p>
+        </div>
+        <div class="auth-form">
+            <h3>Connexion</h3>
+            <p class="text-muted mb-4">Entrez vos identifiants pour continuer.</p>
+
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" class="form-control" placeholder="vous@exemple.com" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password"></label>
+                    <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                </div>
+                <div class="mb-4 form-check">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label class="form-check-label fw-normal">Se souvenir de moi</label>
+                </div>
+
+                <button type="submit" class="btn-dn btn w-100">Se connecter</button>
+            </form>
+
+            <p class="text-center text-muted mt-4 mb-0">
+                Pas encore de compte ?
+                <a asp-action="Register" class="fw-semibold" style="color:var(--dn-primary)">S'inscrire</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

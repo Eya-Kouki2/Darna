@@ -1,0 +1,51 @@
+﻿@model List<Darna.Models.Report>
+@{
+    ViewData["Title"] = "Signalements";
+}
+
+<h2 class="admin-title">Signalements</h2>
+
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table">
+            <thead>
+                <tr><th>Annonce n°</th><th>Motif</th><th>Date</th><th>Statut</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@r.PropertyId</td>
+                        <td>@r.Reason</td>
+                        <td>@r.CreatedAt.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @if (r.IsTreated)
+                            {
+                                <span class="pill pill-ok">Traité</span>
+                            }
+                            else
+                            {
+                                <span class="pill pill-warn">À traiter</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="admin-actions">
+                                @if (!r.IsTreated)
+                                {
+                                    <form asp-action="MarkAsTreated" method="post">
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button class="btn btn-success btn-sm">Marquer traité</button>
+                                    </form>
+                                }
+                                <form asp-action="Delete" method="post">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <button class="btn btn-danger btn-sm">Supprimer</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
