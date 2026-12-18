@@ -40,6 +40,9 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 // Mon service
 builder.Services.AddScoped<IUserService, UserService>();
 
+// Personne 5 : notifications (utilisable par toute l'équipe)
+builder.Services.AddScoped<INotificationService, NotificationService>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

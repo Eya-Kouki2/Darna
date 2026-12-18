@@ -1,0 +1,8 @@
+@model int
+@* Affiche une note de 1 à 5 en étoiles. Utilisation : <partial name="_Stars" model="review.Rating" /> *@
+<span class="text-warning" title="@Model / 5">
+    @for (int i = 1; i <= 5; i++)
+    {
+        <i class="bi @(i <= Model ? "bi-star-fill" : "bi-star")"></i>
+    }
+</span>

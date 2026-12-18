@@ -1,6 +1,17 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @using Darna.Models
 @inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject Darna.Services.INotificationService NotificationService
+@{
+    // Personne 5 : nombre de notifications non lues pour la cloche
+    int unreadCount = 0;
+    if (SignInManager.IsSignedIn(User))
+    {
+        var uid = UserManager.GetUserId(User);
+        if (uid != null) unreadCount = await NotificationService.CountUnreadAsync(uid);
+    }
+}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -27,10 +38,25 @@
                     <ul class="navbar-nav me-auto ms-md-4">
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Accueil</a></li>
                         <li class="nav-item"><a class="nav-link" href="#biens">Biens</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Reviews" asp-action="Index">Avis</a></li>
                     </ul>
                     <ul class="navbar-nav align-items-md-center gap-2">
                         @if (SignInManager.IsSignedIn(User))
                         {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid"></i> Tableau de bord</a></li>
+                            @if (User.IsInRole("Owner") || User.IsInRole("Tenant"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Messages" asp-action="Index"><i class="bi bi-chat-dots"></i> Messages</a></li>
+                            }
+                            <li class="nav-item">
+                                <a class="nav-link position-relative" asp-area="" asp-controller="Notifications" asp-action="Index" title="Notifications">
+                                    <i class="bi bi-bell"></i>
+                                    @if (unreadCount > 0)
+                                    {
+                                        <span class="badge rounded-pill bg-danger">@unreadCount</span>
+                                    }
+                                </a>
+                            </li>
                             @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2"></i> Admin</a></li>

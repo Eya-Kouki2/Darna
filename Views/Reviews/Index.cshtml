@@ -1,0 +1,54 @@
+@model List<Darna.Models.Property>
+@{
+    ViewData["Title"] = "Avis des logements";
+    var stats = (Dictionary<int, (double Avg, int Count)>)ViewBag.Stats;
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h2 class="admin-title mb-0">Avis des logements</h2>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Moderation" class="btn-dn-outline btn"><i class="bi bi-shield-check"></i> Modération</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info rounded-4">Aucun logement pour le moment.</div>
+}
+else
+{
+    <div class="admin-table-card">
+        <div class="table-responsive">
+            <table class="table admin-table">
+                <thead>
+                    <tr><th>Logement</th><th>Note moyenne</th><th>Nombre d'avis</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        var has = stats.TryGetValue(p.Id, out var s);
+                        <tr>
+                            <td class="fw-semibold">@p.Title</td>
+                            <td>
+                                @if (has)
+                                {
+                                    <partial name="_Stars" model="(int)Math.Round(s.Avg)" />
+                                    <span class="ms-1">@s.Avg.ToString("0.0")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>@(has ? s.Count : 0)</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@p.Id" class="btn-dn btn btn-sm">Voir les avis</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

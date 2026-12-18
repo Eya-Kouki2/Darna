@@ -1,0 +1,51 @@
+@model List<Darna.Models.Review>
+@{
+    ViewData["Title"] = "Modération des avis";
+}
+
+<h2 class="admin-title">Modération des avis signalés</h2>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-success rounded-4">Aucun avis signalé. Tout est en ordre.</div>
+}
+else
+{
+    <div class="admin-table-card">
+        <div class="table-responsive">
+            <table class="table admin-table">
+                <thead>
+                    <tr><th>Logement</th><th>Auteur</th><th>Note</th><th>Commentaire</th><th>Motif</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@(r.Property?.Title ?? "#" + r.PropertyId)</td>
+                            <td>@(r.Author?.FullName ?? "—")</td>
+                            <td><partial name="_Stars" model="r.Rating" /></td>
+                            <td style="max-width:280px">@r.Comment</td>
+                            <td><span class="pill pill-warn">@r.ReportReason</span></td>
+                            <td>
+                                <div class="d-flex gap-1 flex-wrap">
+                                    <form asp-action="Keep" method="post">
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button class="btn btn-sm btn-outline-success" title="L'avis est correct"><i class="bi bi-check-lg"></i> Garder</button>
+                                    </form>
+                                    <form asp-action="Hide" method="post">
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button class="btn btn-sm btn-outline-warning"><i class="bi bi-eye-slash"></i> Masquer</button>
+                                    </form>
+                                    <form asp-action="Delete" method="post" onsubmit="return confirm('Supprimer définitivement cet avis ?');">
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

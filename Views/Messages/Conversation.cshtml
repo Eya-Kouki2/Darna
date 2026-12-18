@@ -1,0 +1,37 @@
+@model List<Darna.Models.Message>
+@{
+    var other = (Darna.Models.ApplicationUser)ViewBag.Other;
+    string me = ViewBag.Me;
+    ViewData["Title"] = "Conversation avec " + other.FullName;
+}
+
+<a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Mes conversations</a>
+<h2 class="admin-title mt-2">@other.FullName</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-warning rounded-4">@TempData["Error"]</div>
+}
+
+<div class="admin-table-card p-4 mb-3" style="max-height:60vh; overflow-y:auto">
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted mb-0">Aucun message. Écrivez le premier !</p>
+    }
+    @foreach (var m in Model)
+    {
+        bool mine = m.SenderId == me;
+        <div class="d-flex mb-2 @(mine ? "justify-content-end" : "justify-content-start")">
+            <div class="p-2 px-3 rounded-4 @(mine ? "bg-primary text-white" : "bg-light")" style="max-width:70%">
+                <div>@m.Content</div>
+                <div class="small @(mine ? "text-white-50" : "text-muted") text-end">@m.SentAt.ToString("dd/MM HH:mm")</div>
+            </div>
+        </div>
+    }
+</div>
+
+<form asp-action="Send" method="post" class="d-flex gap-2">
+    <input type="hidden" name="receiverId" value="@other.Id" />
+    <input name="content" class="form-control" placeholder="Votre message…" maxlength="2000" required autocomplete="off" />
+    <button class="btn-dn btn"><i class="bi bi-send"></i></button>
+</form>
