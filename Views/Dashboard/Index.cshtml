@@ -1,0 +1,107 @@
+@model Darna.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+    string roleLabel = Model.Role switch
+    {
+        "Admin" => "Administrateur",
+        "Owner" => "Propriétaire",
+        _ => "Locataire"
+    };
+}
+
+<h2 class="admin-title">Bonjour @Model.FullName</h2>
+<p class="text-muted mb-4">Tableau de bord — <span class="pill pill-info">@roleLabel</span></p>
+
+@* ---------- Cartes de statistiques ---------- *@
+<div class="row g-4 mb-4">
+    @foreach (var s in Model.Stats)
+    {
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon @s.Css"><i class="bi @s.Icon"></i></div>
+                <div>
+                    <div class="stat-num">@s.Value</div>
+                    <div class="stat-label">@s.Label</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@* ---------- Raccourcis selon le rôle ---------- *@
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @if (Model.Role == "Admin")
+    {
+        <a asp-controller="Reviews" asp-action="Moderation" class="btn-dn btn"><i class="bi bi-shield-check"></i> Modérer les avis</a>
+        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn-dn-outline btn"><i class="bi bi-speedometer2"></i> Espace Admin</a>
+    }
+    else
+    {
+        <a asp-controller="Messages" asp-action="Index" class="btn-dn btn"><i class="bi bi-chat-dots"></i> Mes messages</a>
+    }
+    <a asp-controller="Reviews" asp-action="Index" class="btn-dn-outline btn"><i class="bi bi-star"></i> Avis des logements</a>
+    <a asp-controller="Notifications" asp-action="Index" class="btn-dn-outline btn"><i class="bi bi-bell"></i> Notifications</a>
+</div>
+
+<div class="row g-4">
+    @* ---------- Répartition des notes (Admin) ---------- *@
+    @if (Model.Role == "Admin")
+    {
+        int total = Model.RatingDistribution.Sum();
+        <div class="col-lg-6">
+            <div class="admin-table-card p-4 h-100">
+                <h5 class="mb-3">Répartition des notes</h5>
+                @for (int star = 5; star >= 1; star--)
+                {
+                    int count = Model.RatingDistribution[star - 1];
+                    int pct = total == 0 ? 0 : count * 100 / total;
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span style="width:40px">@star <i class="bi bi-star-fill text-warning"></i></span>
+                        <div class="progress flex-grow-1" style="height:10px">
+                            <div class="progress-bar" style="width:@pct%"></div>
+                        </div>
+                        <span class="small text-muted" style="width:30px">@count</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @* ---------- Derniers avis ---------- *@
+    @if (Model.LatestReviews.Any())
+    {
+        <div class="col-lg-6">
+            <div class="admin-table-card p-4 h-100">
+                <h5 class="mb-3">@(Model.Role == "Tenant" ? "Mes derniers avis" : "Derniers avis")</h5>
+                @foreach (var r in Model.LatestReviews)
+                {
+                    <div class="border-bottom py-2">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold">@(r.Property?.Title ?? "Logement #" + r.PropertyId)</span>
+                            <partial name="_Stars" model="r.Rating" />
+                        </div>
+                        <div class="small text-muted text-truncate">@r.Comment</div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @* ---------- Dernières notifications ---------- *@
+    <div class="col-lg-6">
+        <div class="admin-table-card p-4 h-100">
+            <h5 class="mb-3">Dernières notifications</h5>
+            @if (!Model.LatestNotifications.Any())
+            {
+                <p class="text-muted mb-0">Rien de nouveau.</p>
+            }
+            @foreach (var n in Model.LatestNotifications)
+            {
+                <a asp-controller="Notifications" asp-action="Open" asp-route-id="@n.Id" class="d-block border-bottom py-2 text-decoration-none text-dark">
+                    <span class="@(n.IsRead ? "" : "fw-semibold")">@n.Text</span>
+                    <div class="small text-muted">@n.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                </a>
+            }
+        </div>
+    </div>
+</div>
