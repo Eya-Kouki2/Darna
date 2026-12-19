@@ -1,3 +1,4 @@
+using Darna.Services;
 using Darna.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,6 +13,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 );
 
 var app = builder.Build();
+builder.Services.AddScoped<IContractService, ContractService>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
 
 
 // Configure the HTTP request pipeline.
