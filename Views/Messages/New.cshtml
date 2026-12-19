@@ -1,0 +1,26 @@
+@model List<Darna.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Nouveau message";
+}
+
+<a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Mes conversations</a>
+<h2 class="admin-title mt-2">Écrire à un @ViewBag.OtherRole</h2>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info rounded-4">Aucun @ViewBag.OtherRole inscrit pour le moment.</div>
+}
+else
+{
+    <div class="admin-table-card">
+        <div class="list-group list-group-flush">
+            @foreach (var u in Model)
+            {
+                <a asp-action="Conversation" asp-route-id="@u.Id" class="list-group-item list-group-item-action p-3">
+                    <i class="bi bi-person-circle me-2"></i><span class="fw-semibold">@u.FullName</span>
+                    <span class="text-muted small ms-2">@u.Email</span>
+                </a>
+            }
+        </div>
+    </div>
+}

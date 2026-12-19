@@ -1,47 +1,96 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@using Microsoft.AspNetCore.Identity
+@using Darna.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject Darna.Services.INotificationService NotificationService
+@{
+    // Personne 5 : nombre de notifications non lues pour la cloche
+    int unreadCount = 0;
+    if (SignInManager.IsSignedIn(User))
+    {
+        var uid = UserManager.GetUserId(User);
+        if (uid != null) unreadCount = await NotificationService.CountUnreadAsync(uid);
+    }
+}
+<!DOCTYPE html>
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Darna</title>
-    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Darna.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Darna</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-md dn-nav py-3">
+            <div class="container">
+                <a class="dn-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="logo"><i class="bi bi-buildings"></i></span> Darna
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="nav">
+                    <ul class="navbar-nav me-auto ms-md-4">
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Accueil</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#biens">Biens</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Reviews" asp-action="Index">Avis</a></li>
+                    </ul>
+                    <ul class="navbar-nav align-items-md-center gap-2">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid"></i> Tableau de bord</a></li>
+                            @if (User.IsInRole("Owner") || User.IsInRole("Tenant"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Messages" asp-action="Index"><i class="bi bi-chat-dots"></i> Messages</a></li>
+                            }
+                            <li class="nav-item">
+                                <a class="nav-link position-relative" asp-area="" asp-controller="Notifications" asp-action="Index" title="Notifications">
+                                    <i class="bi bi-bell"></i>
+                                    @if (unreadCount > 0)
+                                    {
+                                        <span class="badge rounded-pill bg-danger">@unreadCount</span>
+                                    }
+                                </a>
+                            </li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2"></i> Admin</a></li>
+                            }
+                            <li class="nav-item">
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                    <button class="btn-dn-outline btn btn-sm"><i class="bi bi-box-arrow-right"></i> Déconnexion (@User.Identity!.Name)</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Connexion</a></li>
+                            <li class="nav-item"><a class="btn-dn btn btn-sm" asp-area="" asp-controller="Account" asp-action="Register">Inscription</a></li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="container pt-4">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Darna - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="dn-footer">
+        <div class="container d-flex justify-content-between flex-wrap gap-2">
+            <span>&copy; 2026 Darna — L'immobilier simple et fiable.</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Confidentialité</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

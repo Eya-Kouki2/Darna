@@ -1,0 +1,43 @@
+@model List<Darna.Models.Notification>
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h2 class="admin-title mb-0">Notifications</h2>
+    @if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllRead" method="post">
+            <button class="btn-dn-outline btn"><i class="bi bi-check2-all"></i> Tout marquer comme lu</button>
+        </form>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info rounded-4">Vous n'avez aucune notification.</div>
+}
+else
+{
+    <div class="admin-table-card">
+        <div class="list-group list-group-flush">
+            @foreach (var n in Model)
+            {
+                <div class="list-group-item p-3 d-flex justify-content-between align-items-center @(n.IsRead ? "" : "bg-light")">
+                    <a asp-action="Open" asp-route-id="@n.Id" class="text-decoration-none text-dark flex-grow-1">
+                        @if (!n.IsRead)
+                        {
+                            <span class="pill pill-info me-2">Nouveau</span>
+                        }
+                        <span class="@(n.IsRead ? "" : "fw-semibold")">@n.Text</span>
+                        <div class="small text-muted">@n.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                    </a>
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" name="id" value="@n.Id" />
+                        <button class="btn btn-sm btn-link text-danger" title="Supprimer"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+}

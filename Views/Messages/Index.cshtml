@@ -1,0 +1,38 @@
+@model List<Darna.ViewModels.ConversationItem>
+@{
+    ViewData["Title"] = "Messagerie";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h2 class="admin-title mb-0">Messagerie</h2>
+    <a asp-action="New" class="btn-dn btn"><i class="bi bi-pencil-square"></i> Nouveau message</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info rounded-4">Aucune conversation. Cliquez sur « Nouveau message » pour commencer.</div>
+}
+else
+{
+    <div class="admin-table-card">
+        <div class="list-group list-group-flush">
+            @foreach (var c in Model)
+            {
+                <a asp-action="Conversation" asp-route-id="@c.OtherUserId"
+                   class="list-group-item list-group-item-action p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">@c.OtherUserName</div>
+                        <div class="text-muted small text-truncate" style="max-width:500px">@c.LastMessage</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="small text-muted">@c.LastDate.ToString("dd/MM HH:mm")</div>
+                        @if (c.UnreadCount > 0)
+                        {
+                            <span class="badge rounded-pill bg-danger">@c.UnreadCount</span>
+                        }
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+}
