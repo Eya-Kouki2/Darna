@@ -13,6 +13,9 @@
     @{
         // Sert à mettre en évidence la page ouverte dans le menu
         var page = ViewContext.RouteData.Values["controller"] + "/" + ViewContext.RouteData.Values["action"];
+
+        // Personne connectée (module Logements)
+        var me = Darna.Services.CurrentUser.FromSession(Context.Session);
     }
     <div class="app">
         <nav class="sidebar">
@@ -23,6 +26,18 @@
             <a class="@(page == "Payments/History" ? "active" : "")" asp-controller="Payments" asp-action="History">Historique</a>
             <a class="@(page == "Payments/Late" ? "active" : "")" asp-controller="Payments" asp-action="Late">Retards</a>
             <a class="@(page == "Payments/Deposits" ? "active" : "")" asp-controller="Payments" asp-action="Deposits">Cautions</a>
+            <div class="menu-title">Logements</div>
+            <a class="@(page == "Properties/Index" ? "active" : "")" asp-controller="Properties" asp-action="Index">Catalogue</a>
+            @if (me.IsTenant)
+            {
+                <a class="@(page == "Properties/Favorites" ? "active" : "")" asp-controller="Properties" asp-action="Favorites">Mes favoris</a>
+            }
+            @if (me.CanAddProperty)
+            {
+                <a class="@(page == "Properties/Manage" ? "active" : "")" asp-controller="Properties" asp-action="Manage">Gérer les logements</a>
+                <a class="@(page == "Properties/Create" ? "active" : "")" asp-controller="Properties" asp-action="Create">Ajouter un logement</a>
+            }
+            <div class="menu-title">Général</div>
             <a asp-controller="Home" asp-action="Index">Accueil</a>
             <a asp-controller="Home" asp-action="Privacy">Privacy</a>
         </nav>
@@ -30,6 +45,19 @@
         <div class="content">
             <header class="topbar">
                 <h1>@ViewData["Title"]</h1>
+                <div class="d-flex align-items-center gap-2">
+                    @if (me.IsLoggedIn)
+                    {
+                        <span class="text-muted">@me.Name (@me.Role)</span>
+                        <form method="post" asp-controller="Account" asp-action="Logout">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Déconnexion</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-primary">Connexion</a>
+                    }
+                </div>
             </header>
             <main role="main" class="p-3 p-lg-4">
                 @if (TempData["Success"] != null)

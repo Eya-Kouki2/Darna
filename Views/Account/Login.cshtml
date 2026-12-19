@@ -1,0 +1,52 @@
+@using Darna.Models
+@using Darna.Services
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Connexion";
+    var tenants = (List<Tenant>)ViewBag.Tenants;
+    var owners = (List<Owner>)ViewBag.Owners;
+}
+<div class="alert alert-info form-card">
+    Connexion simplifiée : choisissez qui vous êtes pour tester l'application.
+</div>
+<div class="row g-3 form-card">
+    <div class="col-12">
+        <div class="card card-body">
+            <h2 class="h6">Administrateur</h2>
+            <form method="post" asp-action="Login">
+                <input type="hidden" name="role" value="@CurrentUser.RoleAdmin" />
+                <button type="submit" class="btn btn-primary">Se connecter</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-body">
+            <h2 class="h6">Propriétaire</h2>
+            <form method="post" asp-action="Login" class="d-flex gap-2">
+                <input type="hidden" name="role" value="@CurrentUser.RoleOwner" />
+                <select name="id" class="form-select" aria-label="Propriétaire">
+                    @foreach (var owner in owners)
+                    {
+                        <option value="@owner.Id">@owner.FullName</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-primary" disabled="@(owners.Count == 0)">Entrer</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-body">
+            <h2 class="h6">Locataire</h2>
+            <form method="post" asp-action="Login" class="d-flex gap-2">
+                <input type="hidden" name="role" value="@CurrentUser.RoleTenant" />
+                <select name="id" class="form-select" aria-label="Locataire">
+                    @foreach (var tenant in tenants)
+                    {
+                        <option value="@tenant.Id">@tenant.FullName</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-primary" disabled="@(tenants.Count == 0)">Entrer</button>
+            </form>
+        </div>
+    </div>
+</div>

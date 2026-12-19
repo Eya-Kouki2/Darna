@@ -18,6 +18,11 @@ QuestPDF.Settings.License = LicenseType.Community;
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<PropertyService>();
+builder.Services.AddScoped<ImageService>();
+
+// Session : sert à mémoriser l'utilisateur connecté
+builder.Services.AddSession();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
@@ -37,6 +42,10 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseSession();
+
+// Nécessaire pour afficher les images envoyées pendant que l'application tourne
+app.UseStaticFiles();
 
 app.UseAuthorization();
 
